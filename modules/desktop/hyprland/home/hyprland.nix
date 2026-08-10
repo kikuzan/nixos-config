@@ -71,8 +71,6 @@
 
           # Clipboard manager
           clipse.enable = true;
-
-          mako.enable = true;
         };
       };
     };
