@@ -6,7 +6,7 @@ configuration directory of the user.
 
 This document gives the guidelines for the QML code.
 It does not enforce them.
-Three checks in `checks/default.nix` enforce the rules that a machine can test.
+Three checks in `parts/checks/` enforce the rules that a machine can test.
 
 ## Structure
 

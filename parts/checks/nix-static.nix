@@ -2,7 +2,7 @@ _:
 
 {
   perSystem =
-    { pkgs, ... }:
+    { pkgs, nuPkgs, ... }:
     let
       inherit (pkgs) lib;
 
@@ -20,6 +20,8 @@ _:
           (flakeSrc + "/statix.toml")
         ];
       };
+
+      nixStaticCheck = nuPkgs.writeNuBinChecked "nix-static-check" { } ./nix-static-check.nu;
     in
     {
       checks.nix-static =
@@ -32,7 +34,7 @@ _:
             ];
           }
           ''
-            ${lib.getExe pkgs.nushell} ${./nix-static-check.nu} ${nixSource}
+            ${lib.getExe nixStaticCheck} ${nixSource}
             touch "$out"
           '';
     };
