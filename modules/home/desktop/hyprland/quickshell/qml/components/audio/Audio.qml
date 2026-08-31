@@ -22,11 +22,11 @@ Item {
     // BlueZ already classifies that device. Asking it keeps this icon and the
     // one in the Bluetooth menu the same for one piece of hardware.
     function bluetoothIcon(node) {
-        var name = "" + (node.name || "")
+        let name = "" + (node.name || "")
         if (name.indexOf("bluez") !== 0)
             return ""
 
-        var address = name.match(/([0-9A-Fa-f]{2}[:_]){5}[0-9A-Fa-f]{2}/)
+        let address = name.match(/([0-9A-Fa-f]{2}[:_]){5}[0-9A-Fa-f]{2}/)
         if (!address)
             return ""
 
@@ -37,15 +37,15 @@ Item {
         if (!node)
             return "speaker-hifi-duotone.svg"
 
-        var known = root.bluetoothIcon(node)
+        let known = root.bluetoothIcon(node)
         if (known)
             return known
 
-        var p = node.properties || ({})
-        var ff = ("" + (p["device.form-factor"] || p["node.form-factor"] || ""))
+        let p = node.properties || ({})
+        let ff = ("" + (p["device.form-factor"] || p["node.form-factor"] || ""))
             .toLowerCase()
-        var api = ("" + (p["device.api"] || "")).toLowerCase()
-        var text = ("" + (node.description || "") + " " + (node.name || "")
+        let api = ("" + (p["device.api"] || "")).toLowerCase()
+        let text = ("" + (node.description || "") + " " + (node.name || "")
             + " " + (p["device.icon-name"] || "")).toLowerCase()
 
         if (ff === "webcam" || api === "libcamera" || api === "v4l2"
@@ -98,9 +98,22 @@ Item {
             size: Config.iconSize
         }
 
+        // The width is reserved for the longest reading so that the bar keeps
+        // its shape. A device at full volume reads one digit wider than one
+        // below it, and the widget would otherwise resize whenever the output
+        // changes to a device at a different volume.
+        TextMetrics {
+            id: volumeMetrics
+            font: volumeText.font
+            text: "100%"
+        }
+
         Text {
+            id: volumeText
             text: Math.round(AudioState.volume * 100) + "%"
             color: Theme.textPrimary
+            Layout.preferredWidth: volumeMetrics.width
+            horizontalAlignment: Text.AlignRight
             font.pixelSize: Config.fontSizeSmall
             font.family: Config.fontFamilyMono
             renderType: Text.NativeRendering

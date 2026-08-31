@@ -24,10 +24,10 @@ Item {
         sourceSize: Qt.size(root.size * dpr, root.size * dpr)
         source: {
             if (!root.icon) return "";
-            var svg = svgFile.text();
+            let svg = svgFile.text();
             if (!svg) return "";
-            var c = root.color.toString();
-            var colored = svg.replace(/currentColor/g, c);
+            let c = root.color.toString();
+            let colored = svg.replace(/currentColor/g, c);
             return "data:image/svg+xml," + encodeURIComponent(colored);
         }
     }

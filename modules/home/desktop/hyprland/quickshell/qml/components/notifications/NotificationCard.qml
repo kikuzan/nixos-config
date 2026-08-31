@@ -21,13 +21,13 @@ Rectangle {
 
     // Coarse "time ago" label; refreshed by the caller ticking `now`.
     function relTime(ms, nowMs) {
-        var s = Math.floor(Math.max(0, nowMs - ms) / 1000)
+        let s = Math.floor(Math.max(0, nowMs - ms) / 1000)
         if (s < 60) return "now"
-        var m = Math.floor(s / 60)
+        let m = Math.floor(s / 60)
         if (m < 60) return m + "m"
-        var h = Math.floor(m / 60)
+        let h = Math.floor(m / 60)
         if (h < 24) return h + "h"
-        var d = Math.floor(h / 24)
+        let d = Math.floor(h / 24)
         if (d < 7) return d + "d"
         return Math.floor(d / 7) + "w"
     }

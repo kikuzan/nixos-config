@@ -15,16 +15,16 @@ Singleton {
     // ---- Device discovery ----
 
     readonly property var wifiDevice: {
-        var devs = Networking.devices.values;
-        for (var i = 0; i < devs.length; i++)
+        let devs = Networking.devices.values;
+        for (let i = 0; i < devs.length; i++)
             if (devs[i].type === DeviceType.Wifi)
                 return devs[i];
         return null;
     }
 
     readonly property var wiredDevice: {
-        var devs = Networking.devices.values;
-        for (var i = 0; i < devs.length; i++)
+        let devs = Networking.devices.values;
+        for (let i = 0; i < devs.length; i++)
             if (devs[i].type === DeviceType.Wired)
                 return devs[i];
         return null;
@@ -95,7 +95,7 @@ Singleton {
                 if (root._primaryTaken)
                     return;
 
-                var match = line.match(/\bdev\s+(\S+)/);
+                let match = line.match(/\bdev\s+(\S+)/);
                 if (!match)
                     return;
 
@@ -130,9 +130,9 @@ Singleton {
     readonly property var _allWifiNetworks: (root.wifiDevice && root.wifiDevice.networks) ? root.wifiDevice.networks.values : []
 
     function _wifiBucket(pred) {
-        var out = [];
-        for (var i = 0; i < root._allWifiNetworks.length; i++) {
-            var n = root._allWifiNetworks[i];
+        let out = [];
+        for (let i = 0; i < root._allWifiNetworks.length; i++) {
+            let n = root._allWifiNetworks[i];
             if (n && pred(n))
                 out.push(n);
         }
@@ -204,9 +204,9 @@ Singleton {
         if (!root._pendingNetwork || !root._awaitingConnect)
             return;
 
-        var failedNetwork = root._pendingNetwork;
-        var failedSsid = root._pendingSsid;
-        var failedWasKnown = root._pendingWasKnown;
+        let failedNetwork = root._pendingNetwork;
+        let failedSsid = root._pendingSsid;
+        let failedWasKnown = root._pendingWasKnown;
 
         root.clearPendingConnection();
 
@@ -298,7 +298,7 @@ Singleton {
     }
 
     function _startIpQuery() {
-        var device = root._ipPending;
+        let device = root._ipPending;
         root._ipPending = "";
         if (!device)
             return;
@@ -323,7 +323,7 @@ Singleton {
             onRead: line => {
                 if (!root._ipAccepting)
                     return;
-                var match = line.match(/:(.+)\//);
+                let match = line.match(/:(.+)\//);
                 if (match)
                     root.ipAddress = match[1];
             }

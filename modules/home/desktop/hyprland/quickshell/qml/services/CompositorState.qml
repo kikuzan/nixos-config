@@ -15,8 +15,8 @@ Singleton {
     // The screen the user works on. Overlays that appear once, and not per
     // screen, follow this one.
     readonly property var focusedScreen: {
-        var name = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
-        for (var i = 0; i < Quickshell.screens.length; i++) {
+        let name = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
+        for (let i = 0; i < Quickshell.screens.length; i++) {
             if (Quickshell.screens[i].name === name)
                 return Quickshell.screens[i];
         }
@@ -30,13 +30,13 @@ Singleton {
     function isOccluded(screen) {
         if (!screen)
             return false;
-        var list = ToplevelManager.toplevels.values;
-        for (var i = 0; i < list.length; i++) {
-            var toplevel = list[i];
+        let list = ToplevelManager.toplevels.values;
+        for (let i = 0; i < list.length; i++) {
+            let toplevel = list[i];
             if (!toplevel || !toplevel.fullscreen)
                 continue;
-            var screens = toplevel.screens;
-            for (var j = 0; j < screens.length; j++)
+            let screens = toplevel.screens;
+            for (let j = 0; j < screens.length; j++)
                 if (screens[j] && screens[j].name === screen.name)
                     return true;
         }
@@ -57,17 +57,17 @@ Singleton {
     }
 
     function activeWorkspaceFor(screen) {
-        var monitor = root.monitorFor(screen);
+        let monitor = root.monitorFor(screen);
         return monitor && monitor.activeWorkspace ? monitor.activeWorkspace : null;
     }
 
     // A workspace holds windows on the given screen.
     function isWorkspaceOccupied(name, screen) {
-        var monitor = root.monitorFor(screen);
+        let monitor = root.monitorFor(screen);
         if (!monitor)
             return false;
-        var all = Hyprland.workspaces.values;
-        for (var i = 0; i < all.length; i++) {
+        let all = Hyprland.workspaces.values;
+        for (let i = 0; i < all.length; i++) {
             if (all[i] && all[i].name === name && all[i].monitor === monitor)
                 return true;
         }

@@ -236,7 +236,7 @@ Item {
                         }
 
                         onScrollRequested: (delegateY, delegateHeight) => {
-                            var finalBottom = delegateY + delegateHeight
+                            let finalBottom = delegateY + delegateHeight
                             if (finalBottom > networkScroll.flickable.contentY + networkScroll.flickable.height) {
                                 scrollAnim.to = Math.max(0, finalBottom - networkScroll.flickable.height)
                                 scrollAnim.start()

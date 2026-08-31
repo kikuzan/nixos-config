@@ -60,11 +60,11 @@ Rectangle {
 
     // ISO 8601 week number (Thursday-based).
     function isoWeek(d) {
-        var date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
-        var dayNum = (date.getUTCDay() + 6) % 7
+        let date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
+        let dayNum = (date.getUTCDay() + 6) % 7
         date.setUTCDate(date.getUTCDate() - dayNum + 3)
-        var firstThursday = new Date(Date.UTC(date.getUTCFullYear(), 0, 4))
-        var firstDayNum = (firstThursday.getUTCDay() + 6) % 7
+        let firstThursday = new Date(Date.UTC(date.getUTCFullYear(), 0, 4))
+        let firstDayNum = (firstThursday.getUTCDay() + 6) % 7
         firstThursday.setUTCDate(firstThursday.getUTCDate() - firstDayNum + 3)
         return 1 + Math.round((date.getTime() - firstThursday.getTime()) / (7 * 864e5))
     }
@@ -72,16 +72,16 @@ Rectangle {
     // Six Monday-start rows for the displayed month, each with its ISO week
     // number and 7 day cells (leading/trailing days flagged muted).
     readonly property var weeks: {
-        var y = root.displayed.getFullYear()
-        var m = root.displayed.getMonth()
-        var firstWeekday = (new Date(y, m, 1).getDay() + 6) % 7
-        var start = new Date(y, m, 1 - firstWeekday)
-        var rows = []
-        for (var w = 0; w < 6; w++) {
-            var days = []
-            var monday = null
-            for (var d = 0; d < 7; d++) {
-                var cur = new Date(start.getFullYear(), start.getMonth(),
+        let y = root.displayed.getFullYear()
+        let m = root.displayed.getMonth()
+        let firstWeekday = (new Date(y, m, 1).getDay() + 6) % 7
+        let start = new Date(y, m, 1 - firstWeekday)
+        let rows = []
+        for (let w = 0; w < 6; w++) {
+            let days = []
+            let monday = null
+            for (let d = 0; d < 7; d++) {
+                let cur = new Date(start.getFullYear(), start.getMonth(),
                     start.getDate() + w * 7 + d)
                 if (d === 0) monday = cur
                 days.push({
@@ -100,15 +100,15 @@ Rectangle {
     readonly property string headerTitle: {
         if (root.viewMode === 0) return Qt.formatDate(root.displayed, "MMMM yyyy")
         if (root.viewMode === 1) return Qt.formatDate(root.displayed, "yyyy")
-        var ds = root.decadeStart(root.displayed.getFullYear())
+        let ds = root.decadeStart(root.displayed.getFullYear())
         return ds + " – " + (ds + 9)
     }
 
     // ---- Navigation ----
 
     function step(dir) {
-        var y = root.displayed.getFullYear()
-        var m = root.displayed.getMonth()
+        let y = root.displayed.getFullYear()
+        let m = root.displayed.getMonth()
         if (root.viewMode === 0) root.displayed = new Date(y, m + dir, 1)
         else if (root.viewMode === 1) root.displayed = new Date(y + dir, m, 1)
         else root.displayed = new Date(y + dir * 10, m, 1)

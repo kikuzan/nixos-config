@@ -95,9 +95,21 @@ Item {
                     renderType: Text.NativeRendering
                 }
 
+                // A battery reading is one digit wider at full charge, and a row that
+                // resized with it would move its label. The width is reserved for the
+                // longest reading.
+                TextMetrics {
+                    id: batteryMetrics
+                    font: batteryText.font
+                    text: "100%"
+                }
+
                 Text {
+                    id: batteryText
                     visible: deviceRow.modelData.batteryAvailable
                     text: Math.round(deviceRow.modelData.battery * 100) + "%"
+                    width: batteryMetrics.width
+                    horizontalAlignment: Text.AlignRight
                     color: Theme.textSecondary
                     font.pixelSize: Config.fontSize
                     font.family: Config.fontFamily

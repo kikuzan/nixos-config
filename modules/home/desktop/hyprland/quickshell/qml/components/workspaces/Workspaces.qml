@@ -67,12 +67,12 @@ Item {
                     if (index === 0) return 0;
                     if (index === root.workspaces.length - 1)
                         return root.fixedWidth - width;
-                    var pW = wsRepeater.itemAt(0)
+                    let pW = wsRepeater.itemAt(0)
                         ? wsRepeater.itemAt(0).width : root.dotSize;
-                    var oW = wsRepeater.itemAt(root.workspaces.length - 1)
+                    let oW = wsRepeater.itemAt(root.workspaces.length - 1)
                         ? wsRepeater.itemAt(root.workspaces.length - 1).width
                         : root.dotSize;
-                    var gap = root.fixedWidth - pW - oW - 2 * root.dotSpacing;
+                    let gap = root.fixedWidth - pW - oW - 2 * root.dotSpacing;
                     return pW + root.dotSpacing + (gap - width) / 2;
                 }
                 width: pill.width
@@ -202,9 +202,9 @@ Item {
     }
 
     function cycleWorkspace(event) {
-        var names = root.workspaces.map(w => w.name);
-        var current = root.activeWs ? root.activeWs.name : "";
-        var idx = names.indexOf(current);
+        let names = root.workspaces.map(w => w.name);
+        let current = root.activeWs ? root.activeWs.name : "";
+        let idx = names.indexOf(current);
         if (idx < 0) idx = 0;
 
         if (event.angleDelta.y > 0) {

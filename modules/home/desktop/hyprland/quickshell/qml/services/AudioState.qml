@@ -29,10 +29,10 @@ Singleton {
     readonly property var sources: root._audioNodes(false)
 
     function _audioNodes(wantSink) {
-        var out = [];
-        var all = Pipewire.nodes.values;
-        for (var i = 0; i < all.length; i++) {
-            var n = all[i];
+        let out = [];
+        let all = Pipewire.nodes.values;
+        for (let i = 0; i < all.length; i++) {
+            let n = all[i];
             if (n && n.audio && !n.isStream && n.isSink === wantSink)
                 out.push(n);
         }

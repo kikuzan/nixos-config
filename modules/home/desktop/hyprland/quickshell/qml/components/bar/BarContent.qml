@@ -19,7 +19,7 @@ import "../window"
 import "../workspaces"
 
 Item {
-    id: content
+    id: root
 
     required property ShellScreen screen
     readonly property bool compact: width < 2500
@@ -34,7 +34,7 @@ Item {
     // Widgets doing continuous display-only work (gauge poll, per-second clock)
     // pause while occluded; background duties (prayer-time notifications, history
     // pruning) keep going.
-    readonly property bool occluded: CompositorState.isOccluded(content.screen)
+    readonly property bool occluded: CompositorState.isOccluded(root.screen)
 
     // Left section
     BarGroup {
@@ -68,7 +68,7 @@ Item {
         }
 
         Workspaces {
-            screen: content.screen
+            screen: root.screen
             Layout.fillHeight: true
         }
     }
@@ -76,7 +76,7 @@ Item {
     // Clock — left flank of workspace, pinned to the center edge
     BarGroup {
         id: clockGroup
-        fixedWidth: content.sharedPillWidth
+        fixedWidth: root.sharedPillWidth
         leftPadding: Config.barRadius
         rightPadding: Config.barRadius
 
@@ -89,8 +89,8 @@ Item {
 
         Clock {
             id: clock
-            compact: content.compact
-            occluded: content.occluded
+            compact: root.compact
+            occluded: root.occluded
             Layout.fillHeight: true
             // Fill the shared pill so the row centres in it rather than
             // sitting at the start with the slack piled on one side.
@@ -101,7 +101,7 @@ Item {
     // Media — left of clock; grows outward so clock stays put
     BarGroup {
         id: mediaGroup
-        fixedWidth: MediaState.hasContent ? content.sharedPillWidth : 0
+        fixedWidth: MediaState.hasContent ? root.sharedPillWidth : 0
 
         anchors {
             top: parent.top
@@ -112,7 +112,7 @@ Item {
 
         Media {
             id: media
-            occluded: content.occluded
+            occluded: root.occluded
             pillAnimDuration: mediaGroup.animDuration
             Layout.fillHeight: true
             Layout.fillWidth: true
@@ -122,7 +122,7 @@ Item {
     // Prayer — right flank of workspace
     BarGroup {
         id: prayerGroup
-        fixedWidth: content.sharedPillWidth
+        fixedWidth: root.sharedPillWidth
         leftPadding: Config.barRadius
         rightPadding: Config.barRadius
 
@@ -135,7 +135,7 @@ Item {
 
         PrayerTimeView {
             id: prayer
-            compact: content.compact
+            compact: root.compact
             Layout.fillHeight: true
             Layout.fillWidth: true
         }
@@ -158,7 +158,7 @@ Item {
 
             SystemTrayWidget {
                 id: systray
-                compact: content.compact
+                compact: root.compact
                 anchors.verticalCenter: parent.verticalCenter
             }
         }
@@ -170,8 +170,8 @@ Item {
             }
 
             SystemGauge {
-                compact: content.compact
-                occluded: content.occluded
+                compact: root.compact
+                occluded: root.occluded
                 Layout.fillHeight: true
             }
         }

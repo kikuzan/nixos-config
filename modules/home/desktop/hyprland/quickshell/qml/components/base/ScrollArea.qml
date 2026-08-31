@@ -36,15 +36,15 @@ Item {
         onWheel: event => {
             // Prefer pixelDelta (touchpads / high-res wheels); fall back to
             // angleDelta (120 units per notch) scaled to a pixel step.
-            var dy = event.pixelDelta.y !== 0 ? event.pixelDelta.y : event.angleDelta.y / 120 * root.stepPixels;
+            let dy = event.pixelDelta.y !== 0 ? event.pixelDelta.y : event.angleDelta.y / 120 * root.stepPixels;
             if (dy === 0)
                 return;
-            var flick = root.flickable;
-            var max = Math.max(0, flick.contentHeight - flick.height);
+            let flick = root.flickable;
+            let max = Math.max(0, flick.contentHeight - flick.height);
             // Accumulate onto the in-flight target so fast spins reach further
             // while still landing on a single smooth glide.
-            var base = wheelAnim.running ? wheelAnim.to : flick.contentY;
-            var dest = Math.max(0, Math.min(max, base - dy));
+            let base = wheelAnim.running ? wheelAnim.to : flick.contentY;
+            let dest = Math.max(0, Math.min(max, base - dy));
             wheelAnim.stop();
             wheelAnim.from = flick.contentY;
             wheelAnim.to = dest;

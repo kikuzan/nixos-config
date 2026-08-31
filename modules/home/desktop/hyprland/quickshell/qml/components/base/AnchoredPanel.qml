@@ -20,7 +20,7 @@ Panel {
     // The target is anchored inside a full-width bar window, so its root item
     // spans the screen this popup belongs to.
     readonly property int _screenW: {
-        var item = root.target;
+        let item = root.target;
         while (item.parent)
             item = item.parent;
         return item.width;
@@ -36,10 +36,10 @@ Panel {
         // qmllint enable unqualified unresolved-type
         if (root._posX === 0 || root.implicitWidth <= 1)
             return 0;
-        var popupW = root.implicitWidth;
-        var centered = root._posX - popupW / 2;
-        var minLeft = root._edgeMargin;
-        var maxLeft = root._screenW - root._edgeMargin - popupW;
+        let popupW = root.implicitWidth;
+        let centered = root._posX - popupW / 2;
+        let minLeft = root._edgeMargin;
+        let maxLeft = root._screenW - root._edgeMargin - popupW;
         return Math.max(minLeft, Math.min(centered, maxLeft));
     }
 }

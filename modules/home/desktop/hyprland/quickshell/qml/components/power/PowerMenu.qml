@@ -99,7 +99,7 @@ Item {
         onTriggered: {
             if (!root.queuedAction)
                 return;
-            var id = root.queuedAction;
+            let id = root.queuedAction;
             root.queuedAction = "";
             SessionState.perform(id);
         }

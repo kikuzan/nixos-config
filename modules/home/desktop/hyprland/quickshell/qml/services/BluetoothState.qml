@@ -27,9 +27,9 @@ Singleton {
 
     // Buckets for the menu sections: active on top, new below, saved last.
     function _bucket(pred) {
-        var out = [];
-        for (var i = 0; i < root._allDevices.length; i++) {
-            var d = root._allDevices[i];
+        let out = [];
+        for (let i = 0; i < root._allDevices.length; i++) {
+            let d = root._allDevices[i];
             if (d && !d.blocked && pred(d))
                 out.push(d);
         }
@@ -51,7 +51,7 @@ Singleton {
     // BlueZ classifies a device and reports the result as an icon name, so the
     // kind of device is answered here rather than guessed from its name.
     function iconFor(bluezIcon) {
-        var name = "" + (bluezIcon || "");
+        let name = "" + (bluezIcon || "");
 
         if (name.indexOf("headphone") >= 0)
             return "headphones-duotone.svg";
@@ -66,12 +66,12 @@ Singleton {
     // The address as BlueZ writes it, so a caller holding another spelling
     // normalises before asking.
     function iconForAddress(address) {
-        var wanted = ("" + (address || "")).toUpperCase();
+        let wanted = ("" + (address || "")).toUpperCase();
         if (!wanted)
             return "";
 
-        var devices = root._allDevices;
-        for (var i = 0; i < devices.length; i++)
+        let devices = root._allDevices;
+        for (let i = 0; i < devices.length; i++)
             if (("" + devices[i].address).toUpperCase() === wanted)
                 return root.iconFor(devices[i].icon);
 

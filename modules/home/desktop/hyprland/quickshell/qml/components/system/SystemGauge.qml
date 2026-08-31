@@ -18,7 +18,7 @@ Item {
     property bool _active: false
 
     function _sync() {
-        var want = !root.occluded;
+        let want = !root.occluded;
         if (want && !root._active) {
             SystemMetrics.acquire();
             root._active = true;

@@ -13,12 +13,12 @@ Singleton {
     // A player that plays comes first, then one that is paused, so the bar
     // follows what the user listens to rather than the first that registered.
     readonly property var player: {
-        var players = Mpris.players.values;
-        for (var i = 0; i < players.length; i++) {
+        let players = Mpris.players.values;
+        for (let i = 0; i < players.length; i++) {
             if (players[i] && players[i].isPlaying)
                 return players[i];
         }
-        for (var j = 0; j < players.length; j++) {
+        for (let j = 0; j < players.length; j++) {
             if (players[j] && players[j].playbackState === MprisPlaybackState.Paused)
                 return players[j];
         }

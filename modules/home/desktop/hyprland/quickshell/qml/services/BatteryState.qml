@@ -14,8 +14,8 @@ Singleton {
     // The display device carries the charge, but not the health of the cell,
     // which only the laptop battery itself reports.
     readonly property var _laptopBattery: {
-        var devices = UPower.devices.values;
-        for (var i = 0; i < devices.length; i++)
+        let devices = UPower.devices.values;
+        for (let i = 0; i < devices.length; i++)
             if (devices[i].isLaptopBattery && devices[i].isPresent)
                 return devices[i];
         return null;
