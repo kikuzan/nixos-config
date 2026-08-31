@@ -112,8 +112,8 @@ Scope {
 
                     function defaultAction() {
                         if (!toast.notifRef) return null;
-                        var actions = toast.notifRef.actions;
-                        for (var i = 0; i < actions.length; i++) {
+                        let actions = toast.notifRef.actions;
+                        for (let i = 0; i < actions.length; i++) {
                             if (actions[i].identifier === "default")
                                 return actions[i];
                         }
@@ -127,7 +127,7 @@ Scope {
                         cursorShape: toast.defaultAction()
                             ? Qt.PointingHandCursor : Qt.ArrowCursor
                         onClicked: {
-                            var action = toast.defaultAction();
+                            let action = toast.defaultAction();
                             if (action) {
                                 if (toast.model.hasActions)
                                     toast.height = toast.implicitHeight;

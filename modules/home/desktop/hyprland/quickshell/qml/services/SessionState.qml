@@ -23,7 +23,7 @@ Singleton {
     readonly property var actionIds: Object.keys(root._commands)
 
     function perform(id) {
-        var command = root._commands[id];
+        let command = root._commands[id];
         if (!command)
             return;
         actionProcess.command = command;

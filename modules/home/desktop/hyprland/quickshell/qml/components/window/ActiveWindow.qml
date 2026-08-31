@@ -9,7 +9,7 @@ Item {
 
     readonly property string windowTitle: CompositorState.activeWindowTitle
     readonly property bool hasContent: {
-        var t = windowTitle.replace(/[\s​‌‍⁠﻿­]/g, "");
+        let t = windowTitle.replace(/[\s​‌‍⁠﻿­]/g, "");
         return t.length > 0;
     }
 

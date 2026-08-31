@@ -86,9 +86,21 @@ ListItem {
     trailingContent: Row {
         spacing: 6
 
+        // A battery reading is one digit wider at full charge, and a row that
+        // resized with it would move its label. The width is reserved for the
+        // longest reading.
+        TextMetrics {
+            id: batteryMetrics
+            font: batteryText.font
+            text: "100%"
+        }
+
         Text {
+            id: batteryText
             visible: root.modelData.batteryAvailable && root.isConnected
             text: Math.round(root.modelData.battery * 100) + "%"
+            width: batteryMetrics.width
+            horizontalAlignment: Text.AlignRight
             color: Theme.textSecondary
             font.pixelSize: Config.fontSizeSmall
             font.family: Config.fontFamily

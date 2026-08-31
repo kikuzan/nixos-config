@@ -40,10 +40,10 @@ Item {
         Component.onCompleted: requestPaint()
 
         onPaint: {
-            var ctx = getContext("2d")
+            let ctx = getContext("2d")
             ctx.reset()
-            var cx = width / 2, cy = height / 2
-            var r = Math.min(cx, cy) - 1.5
+            let cx = width / 2, cy = height / 2
+            let r = Math.min(cx, cy) - 1.5
 
             ctx.beginPath()
             ctx.arc(cx, cy, r, 0, 2 * Math.PI)
@@ -54,7 +54,7 @@ Item {
 
             if (canvas.progress > 0) {
                 ctx.beginPath()
-                var start = -Math.PI / 2
+                let start = -Math.PI / 2
                 ctx.arc(cx, cy, r, start, start + 2 * Math.PI * canvas.progress)
                 ctx.strokeStyle = canvas.ringColor.toString()
                 ctx.lineWidth = root.lineWidth

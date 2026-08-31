@@ -36,10 +36,10 @@ Item {
     })
 
     function formatDuration(totalSec, ceil) {
-        var s = Math.abs(totalSec)
-        var totalMin = ceil ? Math.ceil(s / 60) : Math.floor(s / 60)
-        var h = Math.floor(totalMin / 60)
-        var m = totalMin % 60
+        let s = Math.abs(totalSec)
+        let totalMin = ceil ? Math.ceil(s / 60) : Math.floor(s / 60)
+        let h = Math.floor(totalMin / 60)
+        let m = totalMin % 60
         return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m
     }
 
@@ -69,10 +69,10 @@ Item {
         })
 
     readonly property int widestPair: {
-        var order = PrayerTimeState.prayerOrder;
-        var widest = 0;
-        for (var i = 0; i < order.length; i++) {
-            var pair = root.nameWidths[order[i]] + root.nameWidths[order[(i + 1) % order.length]];
+        let order = PrayerTimeState.prayerOrder;
+        let widest = 0;
+        for (let i = 0; i < order.length; i++) {
+            let pair = root.nameWidths[order[i]] + root.nameWidths[order[(i + 1) % order.length]];
             if (pair > widest)
                 widest = pair;
         }

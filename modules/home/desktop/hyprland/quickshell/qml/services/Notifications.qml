@@ -60,7 +60,7 @@ Singleton {
     // History with expired entries filtered out, re-evaluated hourly so entries
     // drop even while the centre is open. The centre renders THIS, not `history`.
     readonly property var visibleHistory: {
-        var now = pruneClock.date.getTime()
+        let now = pruneClock.date.getTime()
         return root.history.filter((e) => !root._expired(e, now))
     }
 
@@ -74,21 +74,21 @@ Singleton {
     onVisibleHistoryChanged: root._syncHistoryModel()
 
     function _syncHistoryModel() {
-        var entries = root.visibleHistory
+        let entries = root.visibleHistory
 
         // Drop rows whose entry is gone.
-        var present = {}
-        for (var i = 0; i < entries.length; i++)
+        let present = {}
+        for (let i = 0; i < entries.length; i++)
             present[entries[i].hid] = true
 
-        for (var j = historyModel.count - 1; j >= 0; j--) {
+        for (let j = historyModel.count - 1; j >= 0; j--) {
             if (!present[historyModel.get(j).hid])
                 historyModel.remove(j)
         }
 
         // Insert new rows and refresh the ones that changed in place.
-        for (var k = 0; k < entries.length; k++) {
-            var entry = entries[k]
+        for (let k = 0; k < entries.length; k++) {
+            let entry = entries[k]
             if (k < historyModel.count && historyModel.get(k).hid === entry.hid)
                 historyModel.set(k, entry)
             else
@@ -148,11 +148,11 @@ Singleton {
         onNotification: (notification) => {
             // NotificationAction is not fully described in Quickshell qmltypes.
             // qmllint disable unresolved-type
-            var actions = notification.actions
+            let actions = notification.actions
             // qmllint enable unresolved-type
-            var hasDefault = false
+            let hasDefault = false
             if (actions) {
-                for (var i = 0; i < actions.length; i++) {
+                for (let i = 0; i < actions.length; i++) {
                     if (actions[i].identifier === "default") {
                         hasDefault = true
                         break
@@ -174,7 +174,7 @@ Singleton {
             }
 
             notification.tracked = true
-            var nid = notification.id
+            let nid = notification.id
             root.notifMap[nid] = notification
             root._pushToast({
                 nid: nid,
@@ -204,10 +204,10 @@ Singleton {
     function _pushToast(fields) {
         toastModel.insert(0, fields)
         while (toastModel.count > root.maxToasts) {
-            var lastNid = toastModel.get(toastModel.count - 1).nid
+            let lastNid = toastModel.get(toastModel.count - 1).nid
             // Close it for the sender: dropping the row alone leaves the
             // notification open and its sender waiting.
-            var evicted = root.notifMap[lastNid]
+            let evicted = root.notifMap[lastNid]
             if (evicted) evicted.dismiss()
             delete root.notifMap[lastNid]
             toastModel.remove(toastModel.count - 1)
@@ -219,8 +219,8 @@ Singleton {
     // `icon` and `urgency` (0/1/2) may be supplied. `bypassDnd` still shows the
     // popup while Do-Not-Disturb is on (for scheduled alerts the user opted in).
     function notify(opts) {
-        var urgency = opts.urgency === undefined ? 1 : opts.urgency
-        var icon = opts.icon || ""
+        let urgency = opts.urgency === undefined ? 1 : opts.urgency
+        let icon = opts.icon || ""
         root._appendHistory(opts.appName || "", opts.summary || "",
             opts.body || "", urgency, icon)
         root.unreadCount++
@@ -248,9 +248,9 @@ Singleton {
     }
 
     function dismissToast(nid) {
-        for (var i = 0; i < toastModel.count; i++) {
+        for (let i = 0; i < toastModel.count; i++) {
             if (toastModel.get(i).nid === nid) {
-                var notif = root.notifMap[nid]
+                let notif = root.notifMap[nid]
                 if (notif) notif.dismiss()
                 delete root.notifMap[nid]
                 toastModel.remove(i)
@@ -262,9 +262,9 @@ Singleton {
     // ---- History (persisted) ----
 
     function _appendHistory(appName, summary, body, urgency, icon) {
-        var hid = root._store.seq + 1
+        let hid = root._store.seq + 1
         root._store.seq = hid
-        var next = root._store.history.slice()
+        let next = root._store.history.slice()
         next.unshift({
             hid: hid,
             appName: appName,
@@ -278,8 +278,8 @@ Singleton {
         })
         // Cap the log, evicting the oldest unpinned entry first.
         while (next.length > root.maxHistory) {
-            var idx = -1
-            for (var i = next.length - 1; i >= 0; i--) {
+            let idx = -1
+            for (let i = next.length - 1; i >= 0; i--) {
                 if (!next[i].pinned) { idx = i; break }
             }
             if (idx < 0) break
@@ -296,15 +296,15 @@ Singleton {
 
     function _expired(e, now) {
         if (e.pinned) return false
-        var ttl = root._ttl(e.urgency)
+        let ttl = root._ttl(e.urgency)
         return ttl >= 0 && (now - e.time) > ttl
     }
 
     // Hard-delete expired entries + persist; the derived `visibleHistory` hides
     // them in between prunes. Runs on load and hourly.
     function prune() {
-        var now = pruneClock.date.getTime()
-        var kept = root._store.history.filter((e) => !root._expired(e, now))
+        let now = pruneClock.date.getTime()
+        let kept = root._store.history.filter((e) => !root._expired(e, now))
         if (kept.length !== root._store.history.length) {
             root._store.history = kept
             root.persist()

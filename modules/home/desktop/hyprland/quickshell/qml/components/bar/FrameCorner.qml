@@ -11,7 +11,7 @@ Shape {
     readonly property real fw: Config.frameWidth
     readonly property real r: Config.frameRadius
     readonly property var pts: {
-        var W = fw + r;
+        let W = fw + r;
         switch (position) {
         case "topLeft":
             return { sx: 0, sy: 0, l1x: 0, l1y: r, l2x: fw, l2y: r, ax: W, ay: 0, l3x: 0, l3y: 0 };

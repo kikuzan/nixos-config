@@ -23,8 +23,8 @@ Item {
 
     function formatTime(sec) {
         if (sec <= 0) return ""
-        var h = Math.floor(sec / 3600)
-        var m = Math.floor((sec % 3600) / 60)
+        let h = Math.floor(sec / 3600)
+        let m = Math.floor((sec % 3600) / 60)
         return h + ":" + (m < 10 ? "0" : "") + m
     }
 

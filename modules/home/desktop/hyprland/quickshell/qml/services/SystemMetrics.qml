@@ -45,7 +45,7 @@ Singleton {
 
         stdout: SplitParser {
             onRead: (line) => {
-                var parts = line.trim().split(" ");
+                let parts = line.trim().split(" ");
                 if (parts.length >= 7) {
                     root.cpuUsage = parseInt(parts[0]) / 100;
                     root.ramTotalKB = parseInt(parts[1]);

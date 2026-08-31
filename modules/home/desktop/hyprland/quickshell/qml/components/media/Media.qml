@@ -87,8 +87,8 @@ Item {
             Layout.fillWidth: true
             text: {
                 if (!MediaState.player) return "";
-                var artist = MediaState.trackArtist || "";
-                var title = MediaState.trackTitle || "";
+                let artist = MediaState.trackArtist || "";
+                let title = MediaState.trackTitle || "";
                 if (artist && title) return artist + " - " + title;
                 return title || artist || "";
             }
