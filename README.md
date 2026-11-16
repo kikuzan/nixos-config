@@ -246,6 +246,7 @@ nix eval .#debug.machines --json | jq
 1. Define option in `modules/options/<category>.nix`
 2. Implement in `modules/nixos/<category>/` or `modules/home/<category>/`
 3. Use `lib.mkIf cfg.enable { ... }` pattern
+4. Run `git add` on the new files. The flake loads every `.nix` file under `modules/` by itself, and it only sees files that Git tracks, so an untracked module is silently not loaded.
 
 ## Documentation
 
