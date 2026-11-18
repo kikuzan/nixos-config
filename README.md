@@ -72,7 +72,13 @@ programs.zed.extensions = [ "elixir" ];             # Conditional dependency
 
 ```
 nixos-config/
-├── flake.nix           # Entry point
+├── flake.nix           # Inputs and the flake-parts entry point
+├── parts/              # Flake outputs, one flake-parts module per concern
+│   ├── hosts.nix       # Users, machines, and the modules of every host
+│   ├── packages.nix
+│   ├── systems.nix
+│   ├── treefmt.nix
+│   └── checks/
 ├── lib/                # Helper functions
 ├── hosts/              # Machine configurations
 │   ├── panthera/       # Desktop workstation
@@ -165,21 +171,20 @@ See [hosts/leopardus/configuration.nix](hosts/leopardus/configuration.nix) for d
    cd ~/nixos-config
    ```
 
-2. **Update `flake.nix` with your information:**
+2. **Update `parts/hosts.nix` with your information:**
    ```nix
    # User information
-   user = rec {
-     username = "<username>";      # Your username
+   mkUser = username: {
+     inherit username;
      name = "<Your Full Name>";    # Your full name
      gitEmail = "<your-email>";    # Your git email
-     # ... homeDir is derived from username
    };
-   
+
+   user = mkUser "<username>";     # Your username
+
    # Machine configuration
    machines = {
-     <hostname> = mkMachine {
-       hostname = "<hostname>";
-     };
+     <hostname> = mkMachine { };
    };
    ```
 
@@ -194,7 +199,12 @@ See [hosts/leopardus/configuration.nix](hosts/leopardus/configuration.nix) for d
    $EDITOR hosts/<hostname>/configuration.nix
    ```
 
-5. **Build and switch:**
+5. **Track the new files.** Flakes only see files that Git tracks:
+   ```bash
+   git add hosts/<hostname>
+   ```
+
+6. **Build and switch:**
    ```bash
    sudo nixos-rebuild switch
    ```
