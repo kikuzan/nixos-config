@@ -41,10 +41,12 @@ NixOS/Home Manager Options
 
 **Key Concepts:**
 
-- **Options** (`modules/options/*`) - Define the public API contract
-- **Implementations** (`modules/nixos/*`, `modules/home/*`) - Derive configuration decisions from custom options
+- **Options** (`parts/features/<group>/options.nix`) - Define the public API contract
+- **Implementations** (`parts/features/<group>/<feature>/`) - Derive configuration decisions from custom options
 - **Profiles** (`profiles/*`) - Preset option combinations with `lib.mkDefault` (easily overridable)
 - **Hosts** (`hosts/*`) - Machine-specific configurations
+
+Each implementation file is a [flake-parts](https://flake.parts) module that stores a NixOS or Home Manager module under `flake.modules`. `parts/hosts.nix` gives every host all of them, and the enable flags decide what takes effect.
 
 **Example Flow:**
 ```nix
@@ -76,9 +78,14 @@ nixos-config/
 ├── parts/              # Flake outputs, one flake-parts module per concern
 │   ├── hosts.nix       # Users, machines, and the modules of every host
 │   ├── packages.nix
+│   ├── modules.nix     # Enables flake.modules
 │   ├── systems.nix
 │   ├── treefmt.nix
-│   └── checks/
+│   ├── checks/
+│   └── features/       # Features, grouped by domain
+│       └── <group>/
+│           ├── options.nix        # Flags of the group (modules.<group>.*)
+│           └── <feature>/         # NixOS and Home Manager implementations
 ├── lib/                # Helper functions
 ├── hosts/              # Machine configurations
 │   ├── panthera/       # Desktop workstation
@@ -91,27 +98,22 @@ nixos-config/
 │   ├── hardware/
 │   ├── environment/
 │   └── role/
-├── modules/
-│   ├── options/        # API contract (modules.*)
-│   ├── nixos/          # NixOS implementations
-│   ├── home/           # Home Manager implementations
-│   └── nix/            # Nix daemon & community settings
 └── docs/               # Documentation
 ```
 
 ## Available Modules
 
-All available options are defined in `modules/options/`. The files are organized by category for easy discovery:
+All available options are defined in `parts/features/`. Each group declares its flags in one `options.nix`:
 
-- `modules/options/hardware.nix` - CPU, GPU, battery, etc.
-- `modules/options/system.nix` - System configuration (XDG, fonts, secrets)
-- `modules/options/stylix.nix` - Stylix theming configuration
-- `modules/options/desktop/` - Desktop environments
-- `modules/options/packages.nix` - Package collections (admin, cli, media, etc.)
-- `modules/options/programs.nix` - Individual programs (zsh, git, firefox, zed, etc.)
-- `modules/options/bundles.nix` - Feature bundles (containers, dev tools, AI, etc.)
-- `modules/options/monitors.nix` - Monitor configuration
-- `modules/options/my.nix` - Personal paths configuration (~/.my, scripts, keys)
+- `parts/features/hardware/options.nix` - CPU, GPU, battery, etc.
+- `parts/features/system/options.nix` - System configuration (XDG, fonts, secrets)
+- `parts/features/stylix/options.nix` - Stylix theming configuration
+- `parts/features/desktop/options/` - Desktop environments
+- `parts/features/packages/options.nix` - Package collections (admin, cli, media, etc.)
+- `parts/features/programs/options.nix` and `parts/features/programs/llm/options.nix` - Individual programs (zsh, git, firefox, zed, etc.)
+- `parts/features/bundles/options.nix` - Feature bundles (containers, dev tools, AI, etc.)
+- `parts/features/options/monitors.nix` - Monitor configuration
+- `parts/features/options/my.nix` - Personal paths configuration (~/.my, scripts, keys)
 
 Each file contains clear option definitions with descriptions.
 
@@ -142,7 +144,7 @@ modules.monitors = [
 ];
 ```
 
-See `modules/options/monitors.nix` and `modules/options/desktop/hyprland/monitors.nix` for all options.
+See `parts/features/options/monitors.nix` and `parts/features/desktop/options/monitors.nix` for all options.
 
 ## Installation
 
@@ -253,10 +255,10 @@ nix eval .#debug.machines --json | jq
 ```
 
 **Add new module:**
-1. Define option in `modules/options/<category>.nix`
-2. Implement in `modules/nixos/<category>/` or `modules/home/<category>/`
+1. Declare the flag in `parts/features/<group>/options.nix`
+2. Create `parts/features/<group>/<feature>/nixos.nix` or `home.nix`, and define the module in it as `flake.modules.nixos.<group>-<feature>` or `flake.modules.homeManager.<group>-<feature>`
 3. Use `lib.mkIf cfg.enable { ... }` pattern
-4. Run `git add` on the new files. The flake loads every `.nix` file under `modules/` by itself, and it only sees files that Git tracks, so an untracked module is silently not loaded.
+4. Run `git add` on the new files. The flake loads every `.nix` file under `parts/` by itself, and it only sees files that Git tracks, so an untracked module is silently not loaded.
 
 ## Documentation
 
@@ -265,7 +267,7 @@ nix eval .#debug.machines --json | jq
 - [docs/STORAGE_DESIGN.md](docs/STORAGE_DESIGN.md) - Storage architecture and configuration reference
 - [PARTITIONING.md](docs/PARTITIONING.md) - Installation procedures
 - [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) - Common issues
-- Architecture details - see `modules/` structure
+- Architecture details - see `parts/features/` structure
 
 ## License
 
