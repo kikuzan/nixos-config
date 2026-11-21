@@ -110,7 +110,8 @@ All available options are defined in `parts/features/`. Each group declares its 
 - `parts/features/stylix/options.nix` - Stylix theming configuration
 - `parts/features/desktop/options/` - Desktop environments
 - `parts/features/packages/options.nix` - Package collections (admin, cli, media, etc.)
-- `parts/features/programs/options.nix` and `parts/features/programs/llm/options.nix` - Individual programs (zsh, git, firefox, zed, etc.)
+- `parts/features/programs/options.nix` - Individual programs (zsh, git, firefox, zed, etc.)
+- `parts/features/llm/options.nix` - LLM tools (Claude Code, Codex, OpenCode) and MCP servers
 - `parts/features/bundles/options.nix` - Feature bundles (containers, dev tools, AI, etc.)
 - `parts/features/options/monitors.nix` - Monitor configuration
 - `parts/features/options/my.nix` - Personal paths configuration (~/.my, scripts, keys)
