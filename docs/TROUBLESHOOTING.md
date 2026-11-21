@@ -303,7 +303,7 @@ cat /sys/bus/usb/devices/<device-path>/power/wakeup
 
 ### Example: Real Configuration
 
-For a working example implementation, see `hosts/<hostname>/udev.nix` in your host configuration directory.
+For a working example implementation, see `hosts/shared/hardware/logitech/udev-rules.nix`.
 
 Example udev rule implementation:
 ```nix

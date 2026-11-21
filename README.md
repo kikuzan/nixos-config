@@ -8,7 +8,7 @@ Personal NixOS configuration with an opinionated abstraction layer over NixOS an
 
 ## What is This?
 
-A modular NixOS configuration that provides high-level feature flags (`modules.*`) instead of raw NixOS options. Set what you want (`modules.programming.elixir.enable = true`) and let implementations handle the details (Elixir packages, LSP integration in Zed, shell completions, etc.).
+A modular NixOS configuration that provides high-level feature flags (`modules.*`) instead of raw NixOS options. Set what you want (`modules.programming.elixir.enable = true`) and let implementations handle the details (Elixir packages, extensions in Zed, etc.).
 
 ## Quick Example
 
@@ -22,7 +22,7 @@ A modular NixOS configuration that provides high-level feature flags (`modules.*
   ];
 
   modules = {
-    packages.extras.enable = true;
+    packages.cli.enable = true;
     programs.git.enable = true;
     programming.elixir.enable = true;
   };
@@ -43,7 +43,7 @@ NixOS/Home Manager Options
 
 - **Options** (`modules/<group>/options.nix`) - Define the public API contract
 - **Implementations** (`modules/<group>/<feature>/nixos/`, `modules/<group>/<feature>/home/`) - Derive configuration decisions from custom options
-- **Profiles** (`profiles/*`) - Preset option combinations with `lib.mkDefault` (easily overridable)
+- **Profiles** (`profiles/*`) - Preset option combinations with `utils.mkProfileDefault` (easily overridable)
 - **Hosts** (`hosts/*`) - Machine-specific configurations
 
 Each implementation file is a [flake-parts](https://flake.parts) module that stores a NixOS or Home Manager module under `flake.modules`. `parts/hosts.nix` gives every host all of them, and the enable flags decide what takes effect.
@@ -55,9 +55,7 @@ modules.programs.zsh.enable = true;
 
 # Implementation derives:
 programs.zsh.enable = true;                     # Enable Zsh itself
-programs.bat.enableZshIntegration = true;       # Auto-integration
-programs.fzf.enableZshIntegration = true;       # Cross-cutting concern
-services.gpg-agent.enableZshIntegration = true;
+home.shell.enableZshIntegration = true;         # Every Home Manager program with a Zsh integration picks this up
 ```
 
 ```nix
@@ -65,9 +63,8 @@ services.gpg-agent.enableZshIntegration = true;
 modules.programming.elixir.enable = true;
 
 # Implementation derives:
-environment.systemPackages = [ elixir elixir-ls ];
-programs.zed.extensions = [ "elixir" ];             # Conditional dependency
-# ... and more
+home.packages = [ elixir expert ];                  # Toolchain and language server
+programs.zed-editor.userSettings.auto_install_extensions.elixir = true;  # Conditional dependency
 ```
 
 ## Project Structure
@@ -91,17 +88,21 @@ nixos-config/
 │   │       └── assets/             # Files that the implementations read
 │   └── base/options/   # Options that belong to no group
 ├── lib/                # Helper functions
+├── overlays/           # Package overlays and patches
 ├── hosts/              # Machine configurations
 │   ├── panthera/       # Desktop workstation
 │   ├── neofelis/       # Lab machine
 │   ├── acinonyx/       # Laptop
 │   ├── leopardus/      # Installer ISO
-│   └── default/        # Template for new hosts
+│   ├── otocolobus/     # WSL
+│   ├── shared/         # Settings that several hosts use
+│   └── template/       # Template for new hosts
 ├── profiles/           # Convenience presets
 │   ├── base.nix
 │   ├── hardware/
 │   ├── environment/
 │   └── role/
+├── scripts/            # Installer and helper scripts
 └── docs/               # Documentation
 ```
 
@@ -161,12 +162,12 @@ Build and use the unified installer ISO:
 
 ```bash
 nix build .#installer
-sudo dd if=result/iso/nixos-installer.iso of=/dev/sdX bs=4M status=progress
+sudo dd if=result/iso/*.iso of=/dev/sdX bs=4M status=progress
 ```
 
 Boot from USB and run `sudo menu`. The installer supports:
 - **Disko method**: Automated, wipes entire disk (single-boot)
-- **Manual method**: GParted + script (dual-boot safe)
+- **Manual method**: `parted` or `fdisk` plus a script (dual-boot safe)
 
 See [hosts/leopardus/configuration.nix](hosts/leopardus/configuration.nix) for details.
 
@@ -222,14 +223,21 @@ See [hosts/leopardus/configuration.nix](hosts/leopardus/configuration.nix) for d
 
 ## Profiles
 
-Profiles are convenience wrappers that set multiple options at once with `lib.mkDefault`:
+Profiles are convenience wrappers that set multiple options at once with `utils.mkProfileDefault`. It sets a priority that a host overrides with a plain assignment:
 
 ```nix
 # profiles/hardware/amd.nix
-modules.hardware = {
-  cpu.amd.enable = lib.mkDefault true;
-  gpu.amd.enable = lib.mkDefault true;
-};
+{ libs, ... }:
+
+let
+  inherit (libs) utils;
+in
+{
+  modules.hardware = {
+    cpu.amd.enable = utils.mkProfileDefault true;
+    gpu.amd.enable = utils.mkProfileDefault true;
+  };
+}
 ```
 
 Import profiles in your host's configuration:
@@ -256,9 +264,9 @@ modules.hardware.gpu.amd.enable = false;        # Disable GPU part
 nix fmt
 ```
 
-**Debug configurations:**
+**Check the flake and the project checks:**
 ```bash
-nix eval .#debug.machines --json | jq
+nix flake check
 ```
 
 **Add new module:**

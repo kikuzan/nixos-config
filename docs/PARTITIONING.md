@@ -57,7 +57,6 @@ Linux partitions (create in unallocated space):
 
 ```bash
 nix build .#installer
-# or: nix build .#leopardus
 ```
 
 The ISO will be at `result/iso/nixos-minimal-<version>-x86_64-linux.iso`.
@@ -87,7 +86,7 @@ sudo dd if=result/iso/*.iso of=/dev/sdX bs=4M status=progress
 
 4. **Create Partitions**
    ```bash
-   sudo gparted
+   sudo parted /dev/sdX
    # Create 5 partitions with labels: uefi, boot, swap, root, home
    ```
 
@@ -210,7 +209,6 @@ sudo nix run github:nix-community/disko -- disko-install \
 - `hosts/leopardus/` - Unified installer ISO configuration
 - `scripts/installer/menu.sh` - Interactive installation menu
 - `scripts/installer/manual-partition.sh` - Manual partitioning script
-- `profiles/role/installer.nix` - Installer profile with packages
 
 **Single-Boot Setup:**
 - `hosts/<hostname>/disko.nix` - Automated disk setup (⚠️ verify device identifier before use)

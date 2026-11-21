@@ -6,7 +6,6 @@ Bootable installer ISO supporting multiple hosts and installation methods.
 
 ```bash
 nix build .#installer
-# or: nix build .#leopardus
 ```
 
 The ISO will be at `result/iso/nixos-minimal-<version>-x86_64-linux.iso`.
@@ -33,21 +32,18 @@ The ISO will be at `result/iso/nixos-minimal-<version>-x86_64-linux.iso`.
 | `help` | Show help and available commands |
 | `manual-partition` | Manual partition format/mount script |
 | `nmtui` | Connect to WiFi |
-| `gparted` | GUI partition editor |
 
 ## Structure
 
 ```
 hosts/leopardus/
-└── configuration.nix    # ISO host configuration
-
-profiles/role/
-└── installer.nix        # Installer profile (packages, services)
+└── configuration.nix    # ISO host configuration (packages, services)
 
 scripts/installer/
 ├── menu.sh              # Main installer script
 ├── help.sh              # Help display
 ├── manual-partition.sh  # Manual partitioning
+├── welcome.sh           # TTY1 welcome message
 └── README.md            # Script documentation
 ```
 
