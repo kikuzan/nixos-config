@@ -8,7 +8,7 @@ Personal NixOS configuration with an opinionated abstraction layer over NixOS an
 
 ## What is This?
 
-A modular NixOS configuration that provides high-level feature flags (`modules.*`) instead of raw NixOS options. Set what you want (`modules.bundles.dev.elixir.enable = true`) and let implementations handle the details (Elixir packages, LSP integration in Zed, shell completions, etc.).
+A modular NixOS configuration that provides high-level feature flags (`modules.*`) instead of raw NixOS options. Set what you want (`modules.programming.elixir.enable = true`) and let implementations handle the details (Elixir packages, LSP integration in Zed, shell completions, etc.).
 
 ## Quick Example
 
@@ -24,7 +24,7 @@ A modular NixOS configuration that provides high-level feature flags (`modules.*
   modules = {
     packages.extras.enable = true;
     programs.git.enable = true;
-    bundles.dev.elixir.enable = true;
+    programming.elixir.enable = true;
   };
 }
 ```
@@ -62,7 +62,7 @@ services.gpg-agent.enableZshIntegration = true;
 
 ```nix
 # You enable:
-modules.bundles.dev.elixir.enable = true;
+modules.programming.elixir.enable = true;
 
 # Implementation derives:
 environment.systemPackages = [ elixir elixir-ls ];
@@ -106,13 +106,13 @@ nixos-config/
 All available options are defined in `parts/features/`. Each group declares its flags in one `options.nix`:
 
 - `parts/features/hardware/options.nix` - CPU, GPU, battery, etc.
-- `parts/features/system/options.nix` - System configuration (XDG, fonts, secrets)
+- `parts/features/system/options.nix` - System configuration (XDG, fonts, secrets, containers)
 - `parts/features/stylix/options.nix` - Stylix theming configuration
 - `parts/features/desktop/options/` - Desktop environments
 - `parts/features/packages/options.nix` - Package collections (admin, cli, media, etc.)
 - `parts/features/programs/options.nix` - Individual programs (zsh, git, firefox, zed, etc.)
-- `parts/features/llm/options.nix` - LLM tools (Claude Code, Codex, OpenCode) and MCP servers
-- `parts/features/bundles/options.nix` - Feature bundles (containers, dev tools, AI, etc.)
+- `parts/features/llm/options.nix` - LLM tools (Claude Code, Codex, OpenCode), Claude Desktop and MCP servers
+- `parts/features/programming/options.nix` - Language toolchains and development tools
 - `parts/features/options/monitors.nix` - Monitor configuration
 - `parts/features/options/my.nix` - Personal paths configuration (~/.my, scripts, keys)
 
