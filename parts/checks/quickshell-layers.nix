@@ -6,7 +6,7 @@ _:
     let
       inherit (pkgs) lib;
 
-      qml = ../../modules/home/desktop/hyprland/quickshell/qml;
+      qml = ../../modules/desktop/hyprland/home/quickshell/qml;
 
       qmlSource = lib.fileset.toSource {
         root = qml;
