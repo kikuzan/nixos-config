@@ -18,7 +18,7 @@
 
           extraPackages =
             with pkgs;
-            lib.optionals modules.programming.nix.enable [
+            lib.optionals (modules.features.programming-nix or false) [
               nixd
               nixfmt
             ]

@@ -1,20 +1,7 @@
 {
   flake.modules.homeManager.programming-ruby =
+    { pkgs, ... }:
     {
-      osConfig,
-      lib,
-      pkgs,
-      ...
-    }:
-
-    let
-      cfg = osConfig.modules.programming;
-    in
-    {
-      config = lib.mkMerge [
-        (lib.mkIf cfg.ruby.enable {
-          home.packages = with pkgs; [ ruby ];
-        })
-      ];
+      home.packages = with pkgs; [ ruby ];
     };
 }
