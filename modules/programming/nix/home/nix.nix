@@ -1,23 +1,10 @@
 {
   flake.modules.homeManager.programming-nix =
+    { pkgs, ... }:
     {
-      osConfig,
-      lib,
-      pkgs,
-      ...
-    }:
-
-    let
-      cfg = osConfig.modules.programming;
-    in
-    {
-      config = lib.mkMerge [
-        (lib.mkIf cfg.nix.enable {
-          home.packages = with pkgs; [
-            nix-tree
-            nix-output-monitor
-          ];
-        })
+      home.packages = with pkgs; [
+        nix-tree
+        nix-output-monitor
       ];
     };
 }

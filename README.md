@@ -8,7 +8,7 @@ Personal NixOS configuration with an opinionated abstraction layer over NixOS an
 
 ## What is This?
 
-A modular NixOS configuration that provides high-level feature flags (`modules.*`) instead of raw NixOS options. Set what you want (`modules.programming.elixir.enable = true`) and let implementations handle the details (Elixir packages, extensions in Zed, etc.).
+A modular NixOS configuration that provides high-level feature flags (`modules.*`) instead of raw NixOS options. Set what you want (`modules.programs.zsh.enable = true`) and let implementations handle the details (shell integrations, plugins, etc.). The groups that hosts opt in to, such as `programming`, work by import: a profile imports a feature, and a host removes it with `disabledModules`.
 
 ## Quick Example
 
@@ -24,7 +24,7 @@ A modular NixOS configuration that provides high-level feature flags (`modules.*
   modules = {
     packages.cli.enable = true;
     programs.git.enable = true;
-    programming.elixir.enable = true;
+    llm.codex.enable = true;
   };
 }
 ```
@@ -59,13 +59,15 @@ home.shell.enableZshIntegration = true;         # Every Home Manager program wit
 ```
 
 ```nix
-# You enable:
-modules.programming.elixir.enable = true;
+# A profile imports the feature:
+imports = [ (libs.features "programming-elixir") ];
 
 # Implementation derives:
 home.packages = [ elixir expert ];                  # Toolchain and language server
-programs.zed-editor.userSettings.auto_install_extensions.elixir = true;  # Conditional dependency
+programs.zed-editor.userSettings.auto_install_extensions.elixir = true;  # Zed reads modules.features.programming-elixir
 ```
+
+A host removes an imported feature with `disabledModules = [ { key = "feature/programming-elixir"; } ];`.
 
 ## Project Structure
 
@@ -276,9 +278,9 @@ nix flake check
 The inputs live in `.tack/pins.toml`, and `flake.nix` declares none. `tack add <name> <url>` adds one and `tack update` moves the pins. `tack dedup` lists dependencies that exist in several revisions, and `[all_follow]` in `pins.toml` merges them. `dev update` updates the pins and the devenv inputs together.
 
 **Add new module:**
-1. Declare the flag in `modules/<group>/options.nix`
+1. Declare the flag in `modules/<group>/options.nix`. A group that hosts opt in to, such as `programming`, has no flags.
 2. Create `modules/<group>/<feature>/nixos/<feature>.nix` or `home/<feature>.nix`, and define the module in it as `flake.modules.nixos.<group>-<feature>` or `flake.modules.homeManager.<group>-<feature>`
-3. Use `lib.mkIf cfg.enable { ... }` pattern
+3. Use `lib.mkIf cfg.enable { ... }` pattern. For a group that hosts opt in to, add the group to `optInGroups` in `parts/hosts.nix` and import the feature in a profile with `libs.features "<group>-<feature>"`. The feature sets `modules.features.<group>-<feature>` to true, which other modules can read.
 4. Run `git add` on the new files. The flake loads every `.nix` file under `modules/` by itself, and it only sees files that Git tracks, so an untracked module is silently not loaded.
 
 ## Documentation

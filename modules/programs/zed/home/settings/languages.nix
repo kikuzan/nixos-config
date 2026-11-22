@@ -16,11 +16,11 @@
               docker-compose = true;
             })
 
-            (lib.mkIf modules.programming.tools.enable {
+            (lib.mkIf (modules.features.programming-tools or false) {
               toml = true;
             })
 
-            (lib.mkIf modules.programming.nix.enable {
+            (lib.mkIf (modules.features.programming-nix or false) {
               nix = true;
             })
 
@@ -28,7 +28,7 @@
               nu = true;
             })
 
-            (lib.mkIf modules.programming.elixir.enable {
+            (lib.mkIf (modules.features.programming-elixir or false) {
               elixir = true;
             })
           ];

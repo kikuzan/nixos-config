@@ -32,7 +32,10 @@ let
       overlays ? [ ],
     }:
     let
-      machine = { inherit hostName user; };
+      machine = {
+        inherit hostName user;
+        homeManager = homeManagerConfig != null;
+      };
     in
     lib.nixosSystem {
       specialArgs = { inherit inputs machine libs; };

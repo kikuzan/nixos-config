@@ -1,9 +1,18 @@
 { libs, ... }:
 
 let
-  inherit (libs) utils;
+  inherit (libs) features utils;
 in
 {
+  imports = map features [
+    "programming-tools"
+    "programming-elixir"
+    "programming-phoenix"
+    "programming-ruby"
+    "programming-python"
+    "programming-node"
+  ];
+
   modules = {
     system.container.enable = utils.mkProfileDefault true;
 
@@ -44,19 +53,6 @@ in
           tidewave.enable = utils.mkProfileDefault true;
         };
       };
-    };
-
-    programming = {
-      tools.enable = utils.mkProfileDefault true;
-
-      elixir = {
-        enable = utils.mkProfileDefault true;
-        phoenix.enable = utils.mkProfileDefault true;
-      };
-
-      ruby.enable = utils.mkProfileDefault true;
-      python.enable = utils.mkProfileDefault true;
-      node.enable = utils.mkProfileDefault true;
     };
   };
 }
