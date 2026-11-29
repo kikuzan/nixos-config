@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.programs-nix-index-database =
+  flake.modules.nixos.nix-nix-index-database =
     {
       config,
       inputs,
@@ -12,7 +12,7 @@
     let
       inherit (libs) utils;
 
-      cfg = config.modules.programs.nix-index-database;
+      cfg = config.modules.nix.nix-index-database;
       system = pkgs.stdenv.hostPlatform.system;
       nixIndexSmallDb = inputs.nix-index-database.packages.${system}.nix-index-with-small-db;
     in

@@ -118,6 +118,7 @@ All available options are defined in `modules/`. Each group declares its flags i
 - `modules/desktop/options/` - Desktop environments
 - `modules/packages/options.nix` - Package collections (admin, cli, media, etc.)
 - `modules/programs/options.nix` - Individual programs (zsh, git, firefox, zed, etc.)
+- `modules/nix/options.nix` - Nix tooling (nix-index database)
 - `modules/llm/options.nix` - LLM tools (Claude Code, Codex, OpenCode), Claude Desktop and MCP servers
 - `modules/programming/options.nix` - Language toolchains and development tools
 - `modules/base/options/monitors.nix` - Monitor configuration
