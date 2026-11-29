@@ -1,6 +1,11 @@
 {
   flake.modules.nixos.system-boot =
-    { config, libs, ... }:
+    {
+      config,
+      libs,
+      pkgs,
+      ...
+    }:
 
     let
       inherit (libs) utils;
@@ -40,7 +45,7 @@
         # firmware loads one installation's loader while that loader reads another's
         # modules, and stops before any menu.
         extraInstallCommands = ''
-          install -D ${esp}/EFI/BOOT/BOOTX64.EFI ${esp}/EFI/NixOS/grubx64.efi
+          ${pkgs.coreutils}/bin/install -D ${esp}/EFI/BOOT/BOOTX64.EFI ${esp}/EFI/NixOS/grubx64.efi
         '';
       };
     };
