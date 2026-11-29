@@ -7,6 +7,8 @@
 
       cfg = modules.programs.jujutsu;
 
+      defaultBookmark = "master";
+
       red = {
         fg = "red";
       };
@@ -108,6 +110,16 @@
 
             ed = [ "edit" ];
 
+            edn = [
+              "next"
+              "--edit"
+            ];
+
+            edp = [
+              "prev"
+              "--edit"
+            ];
+
             dc = [ "describe" ];
             dcm = dc ++ [ "--message" ];
 
@@ -117,10 +129,30 @@
 
             ud = [ "undo" ];
 
+            rd = [ "redo" ];
+
             # -- Bookmark ------------------------------------------------------------
 
             bm = [ "bookmark" ];
             bml = bm ++ [ "list" ];
+
+            bmm = [
+              "util"
+              "exec"
+              "--"
+              "sh"
+              "-c"
+              ''b=$1; r=$2; shift 2; jj bookmark move "$b" --to "$r" "$@"''
+              "jj"
+            ];
+
+            bmmm = bm ++ [
+              "move"
+              defaultBookmark
+              "--to"
+            ];
+
+            bmmmc = bmmm ++ [ "@" ];
 
             bmt = bm ++ [
               "track"
@@ -156,6 +188,8 @@
             psb = ps ++ [
               "--bookmark"
             ];
+
+            psbm = psb ++ [ defaultBookmark ];
           };
         };
       };
