@@ -71,7 +71,8 @@ programs.zed-editor.userSettings.auto_install_extensions.elixir = true;  # Condi
 
 ```
 nixos-config/
-├── flake.nix           # Inputs and the flake-parts entry point
+├── flake.nix           # The flake-parts entry point
+├── .tack/              # Inputs: pins.toml declares them, pins.lock.json locks them
 ├── parts/              # Flake outputs, one flake-parts module per concern
 │   ├── hosts.nix       # Users, machines, and the modules of every host
 │   ├── packages.nix
@@ -269,6 +270,10 @@ nix fmt
 ```bash
 nix flake check
 ```
+
+**Add or update inputs:**
+
+The inputs live in `.tack/pins.toml`, and `flake.nix` declares none. `tack add <name> <url>` adds one and `tack update` moves the pins. `tack dedup` lists dependencies that exist in several revisions, and `[all_follow]` in `pins.toml` merges them. `dev update` updates the pins and the devenv inputs together.
 
 **Add new module:**
 1. Declare the flag in `modules/<group>/options.nix`

@@ -14,6 +14,7 @@ in
   ++ (with pkgs; [
     age
     sops
+    tack
     wl-clipboard
   ]);
 

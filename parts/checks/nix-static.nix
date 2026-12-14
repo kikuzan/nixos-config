@@ -11,8 +11,12 @@ _:
       nixSource = lib.fileset.toSource {
         root = flakeSrc;
 
+        # tack writes .tack/default.nix and rewrites it on an update, so the
+        # static check leaves it alone.
         fileset = lib.fileset.unions [
-          (lib.fileset.fileFilter (file: file.hasExt "nix") flakeSrc)
+          (lib.fileset.difference (lib.fileset.fileFilter (file: file.hasExt "nix") flakeSrc) (
+            flakeSrc + "/.tack"
+          ))
           (flakeSrc + "/statix.toml")
         ];
       };

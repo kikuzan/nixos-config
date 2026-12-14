@@ -35,6 +35,55 @@ def require-scope [scope: string]: nothing -> nothing {
   }
 }
 
+# The short revision of every input that a lock file pins, by input name, with
+# the date of that revision in the local time zone.
+def lock-revisions [file: path]: nothing -> record {
+  open --raw $file
+  | from json --strict
+  | get nodes
+  | items {|name, node| {input: $name, rev: $node.locked?.rev?, modified: $node.locked?.lastModified?} }
+  | where {|row| $row.rev != null}
+  | reduce --fold {} {|row, acc|
+    let date = $row.modified | into datetime --format "%s" --timezone local | format date "%Y-%m-%d %H:%M"
+
+    $acc | insert $row.input $"($row.rev | str substring 0..<9) \(($date)\)"
+  }
+}
+
+def lock-changes [before: record, after: record]: nothing -> table {
+  $after
+  | items {|input, rev|
+    {input: $input, from: ($before | get --optional $input | default "new"), to: $rev}
+  }
+  | where {|row| $row.from != $row.to}
+}
+
+def report-changes [file: path, before: record]: nothing -> nothing {
+  let changes = lock-changes $before (lock-revisions $file)
+
+  print $"($file):"
+
+  if ($changes | is-empty) {
+    print "  no input changed."
+  } else {
+    print $changes
+  }
+}
+
+# Update the tack pins, then the devenv inputs. tack reports its own changes;
+# devenv does not, so report those from devenv.lock, where devenv pins its own
+# nixpkgs.
+def "main update" [] {
+  let devenv_before = lock-revisions devenv.lock
+
+  ^tack update
+  print ""
+
+  ^devenv update
+
+  report-changes devenv.lock $devenv_before
+}
+
 # Run every flake check, reporting all failures rather than stopping at the
 # first one. Pass a name to run a single check.
 def "main check" [

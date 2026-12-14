@@ -3,7 +3,7 @@
 _final: prev: {
   mcp-proxy = prev.rustPlatform.buildRustPackage {
     pname = "mcp-proxy";
-    version = inputs.mcp-proxy.shortRev or "unstable";
+    version = builtins.substring 0 7 inputs._meta.mcp-proxy.rev;
 
     src = inputs.mcp-proxy;
     cargoHash = "sha256-yTWBv5Y4U69yslIYOqQmJ4JN0t24STvyv+0gOYKtnpU=";
