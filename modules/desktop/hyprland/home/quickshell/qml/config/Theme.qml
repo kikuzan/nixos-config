@@ -31,7 +31,6 @@ Singleton {
     readonly property color surface: base01
     readonly property color surfaceHover: base02
     readonly property color primary: base0D
-    readonly property color onPrimary: base00
     readonly property color textBright: base07
     readonly property color textPrimary: base05
     readonly property color textSecondary: base04
