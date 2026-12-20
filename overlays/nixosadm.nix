@@ -28,6 +28,7 @@ _final: prev:
           --add-flags $out/libexec/nixosadm/nixosadm \
           --prefix PATH : ${
             prev.lib.makeBinPath [
+              prev.coreutils
               prev.efibootmgr
               prev.util-linux
             ]

@@ -331,3 +331,61 @@ Then import this module in your host configuration:
   ];
 }
 ```
+
+---
+
+## Firmware Boot Entry Issues
+
+### Firmware Does Not List NixOS
+
+**Symptom:**
+Firmware starts another system, or none, and the boot menu has no NixOS entry.
+This can follow a firmware update or a reset of the firmware settings.
+
+**Cause:**
+Boot entries are firmware variables, and NixOS never writes one. Each rebuild
+only installs the loader files: GRUB at the fallback path, plus a copy at
+`\EFI\NixOS\grubx64.efi` (see `modules/system/boot/nixos/grub.nix`). Firmware
+that forgets its variables forgets the entry.
+
+**Solution:**
+Boot the installer image, mount the installed system, enter it, and create the
+entry.
+
+```bash
+nixosadm rescue mount                 # the installer image's nixosadm
+sudo nixos-enter --root /mnt
+
+nixosadm boot create                  # the installed system's nixosadm
+nixosadm boot list
+nixosadm boot reorder <number>
+exit
+
+nixosadm rescue unmount               # the installer image's again
+```
+
+Inside `nixos-enter` the programs are the installed system's, not the installer
+image's. A fix to `nixosadm` reaches the installed copy only after you rebuild
+that system.
+
+`nixosadm rescue mount` mounts the partition labeled `root`, or ending in
+`-root`, from the Btrfs subvolume `@`. It then mounts the installed system's
+other mount points from its `/etc/fstab`, so each keeps its own options. Where
+several partitions have such a label, it lists them. Choose one with
+`--root /dev/disk/by-partlabel/<label>`.
+
+`nixosadm boot create` takes the loader partition from the installed
+configuration, so it needs no partition argument inside `nixos-enter`. It
+refuses to create a second entry with the same name. Delete the old one first
+with `nixosadm boot delete <number>`.
+
+Firmware may keep its own boot order and discard the one written here. Where
+that happens, set the order in the firmware setup.
+
+**Notes:**
+- Inside `nixos-enter`, `lsblk` shows no partition type or label, so
+  `nixosadm disk list` and `nixosadm disk esp` report nothing there. `boot
+  create` does not use them.
+- On the installer image itself, the layout file records no partition, and the
+  host name would be the installer's. Pass both: `nixosadm boot create
+  --partition /dev/disk/by-partlabel/boot --host <hostname>`.

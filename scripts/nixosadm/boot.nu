@@ -5,6 +5,9 @@ use ../lib/from-parsers.nu [
 
 use ../lib/utils.nu run-as-root
 use disk.nu
+use disk-layout.nu
+
+const hostname_file = "/etc/hostname"
 
 def entries []: nothing -> table {
   ^efibootmgr | from efibootmgr entries
@@ -32,30 +35,41 @@ def find-entry [id: string, known: table]: nothing -> record {
   $matches | first
 }
 
-# The partition mounted here holds the loader of the running system.
-const esp_mount_point = "/boot/efi"
-
-# efibootmgr takes a disk and a partition number, not a partition device.
-def esp-disk [device: string]: nothing -> record<disk_path: string, partition_number: int> {
-  let partition = if ($device | is-empty) {
-    disk partition-at $esp_mount_point
-  } else {
-    disk partition-by-path $device
-  }
-
-  if ($partition.type | default "" | str lowercase) != $disk.esp_partition_type {
-    error make {
-      msg: $"'($partition.path)' is not an EFI system partition.",
-      help: "Run `nixosadm disk esp` to see the EFI system partitions."
-    }
-  }
-
-  {disk_path: $partition.disk_path, partition_number: $partition.number}
-}
-
 # List the firmware boot entries.
 export def "main boot list" [] {
   entries
+}
+
+# Report the name of the machine whose files these are.
+#
+# Inside a chroot the kernel still reports the name of the system outside it,
+# such as the installer image's. The name that the chroot's own configuration
+# sets is in /etc/hostname.
+def hostname []: nothing -> string {
+  let configured = if ($hostname_file | path exists) {
+    open --raw $hostname_file | str trim
+  } else {
+    ""
+  }
+
+  if ($configured | is-empty) { sys host | get hostname } else { $configured }
+}
+
+# Name the boot entry: the label, then the host in parentheses.
+#
+# The host defaults to the machine whose files these are. An empty host appends
+# nothing.
+def entry-label [label: string, host: any]: nothing -> string {
+  if ($label | is-empty) {
+    error make {
+      msg: "No boot entry name given.",
+      help: "Pass --label, or leave it at its default."
+    }
+  }
+
+  let host = if $host == null { hostname } else { $host }
+
+  if ($host | is-empty) { $label } else { $"($label) \(($host)\)" }
 }
 
 # Create a firmware boot entry for the loader this system installs.
@@ -65,28 +79,11 @@ export def "main boot list" [] {
 # rebuild, and is lost if firmware forgets its variables.
 export def "main boot create" [
   --label: string = "NixOS" # Name to show in the firmware boot menu.
-  --host: string # Name appended to the label. Defaults to this host. Pass an empty name to append nothing.
+  --host: string # Name appended to the label. Defaults to the machine whose files these are. Pass an empty name to append nothing.
   --loader: string = '\EFI\NixOS\grubx64.efi' # Loader path within the partition.
-  --partition: string = "" # EFI system partition holding the loader. Defaults to the one mounted for this system.
+  --partition: string # EFI system partition holding the loader. Defaults to the partition that the configuration mounts at the loader directory.
 ] {
-  if ($label | is-empty) {
-    error make {
-      msg: "No boot entry name given.",
-      help: "Pass --label, or leave it at its default."
-    }
-  }
-
-  # Installing another host names that host, not this one, so the name is a
-  # parameter. An empty name is not an absent one, and asks for a label with no
-  # host.
-  let host = if $host == null { sys host | get hostname } else { $host }
-
-  let label = if ($host | is-empty) {
-    $label
-  } else {
-    $"($label) \(($host)\)"
-  }
-
+  let label = entry-label $label $host
   let existing = entries | where label == $label
 
   if ($existing | is-not-empty) {
@@ -96,11 +93,14 @@ export def "main boot create" [
     }
   }
 
-  let esp = esp-disk $partition
+  let device = if $partition == null { disk-layout loader-device } else { $partition }
 
-  print $"creating '($label)' for ($esp.disk_path) partition ($esp.partition_number): ($loader)"
+  # efibootmgr takes a disk and a partition number, not a partition device.
+  let loader_partition = disk partition-of $device
 
-  run-as-root efibootmgr --create --disk $esp.disk_path --part $esp.partition_number --label $label --loader $loader
+  print $"creating '($label)' for ($loader_partition.disk_path) partition ($loader_partition.number): ($loader)"
+
+  run-as-root efibootmgr --create --disk $loader_partition.disk_path --part $loader_partition.number --label $label --loader $loader
 
   print $"entry created. Run `nixosadm boot list` for its number, then move it with `nixosadm boot reorder`, or in the firmware setup where a written order does not survive a reboot."
 }
@@ -114,9 +114,25 @@ export def "main boot delete" [id: string] {
   print $"deleted Boot($entry.id) '($entry.label)'."
 }
 
-# Report the boot order.
+# Pair each number in the boot order with the entry that it names.
+#
+# Firmware may leave a number in the order after deleting its entry, so a number
+# without an entry stays in the table, marked as missing.
+def order-entries []: string -> table<id: string, active: bool, label: string, device_path: string> {
+  let output = $in
+
+  $output
+  | from efibootmgr order
+  | wrap id
+  | join --left ($output | from efibootmgr entries) id
+  | default false active
+  | default "(no such entry)" label
+  | default "" device_path
+}
+
+# Report the boot order, with each entry as `boot list` shows it.
 export def "main boot order" [] {
-  ^efibootmgr | from efibootmgr order
+  ^efibootmgr | order-entries
 }
 
 # Move the numbered entries to the front of the boot order.

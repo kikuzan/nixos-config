@@ -33,6 +33,11 @@ Linux Partition Scheme:
 
 ## Mount Configuration
 
+Name every filesystem by a partition label path,
+`/dev/disk/by-partlabel/<label>`. Do not use `UUID=` or `LABEL=` tags:
+`nixosadm` reads the loader partition's device as written and supports only a
+path. See [Loader Partition](#loader-partition).
+
 ### EFI (/boot/efi)
 ```nix
 device = "/dev/disk/by-partlabel/uefi";
@@ -79,6 +84,28 @@ swapDevices = [{
 boot.tmp.useTmpfs = true;
 boot.tmp.tmpfsSize = "50%";  # Adjust based on RAM
 ```
+
+---
+
+## Loader Partition
+
+The loader partition is the filesystem mounted at
+`boot.loader.efi.efiSysMountPoint`. `modules/system/boot/nixos/boot.nix` sets
+that to `/boot/efi` when the host declares a `/boot/efi` mount, and otherwise
+leaves the NixOS default, `/boot`. So both layouts work:
+
+- **Two partitions:** the EFI partition at `/boot/efi`, kernels on `/boot`.
+- **One partition:** the EFI partition (vfat) at `/boot`, as on `acinonyx`.
+
+The NixOS module of `nixosadm` writes the loader partition's device to
+`/etc/nixosadm/disk-layout.json` when the system is built.
+`nixosadm boot create` reads the partition from there.
+
+**Limits:**
+- The device must be a path such as `/dev/disk/by-partlabel/boot`. A tag such
+  as `UUID=...` is not supported.
+- The file records no partition where nothing is mounted at the loader
+  directory, as on the installer image. Pass `--partition` there.
 
 ---
 
@@ -159,6 +186,9 @@ The system configures `lzo` by default in `modules/system/sleep/nixos/sleep.nix`
 - EFI (vfat) isolated from kernels (ext4)
 - ext4 more reliable for kernel storage
 - Smaller EFI partition requirement
+
+A host may instead mount one vfat EFI partition at `/boot` and keep the kernels
+there. See [Loader Partition](#loader-partition).
 
 ### Minimal Subvolumes
 
