@@ -144,6 +144,7 @@ url = "gh:Mic92/sops-nix"
 
 [inputs.stylix]
 url = "gh:nix-community/stylix"
+frozen = "e58bc9045048a20e8e69198b698924c3eac045e5"
 
 [inputs.systems]
 url = "gh:nix-systems/x86_64-linux"
