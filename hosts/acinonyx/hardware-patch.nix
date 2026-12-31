@@ -8,6 +8,11 @@
       "nvidia_drm"
       "nvidia_modeset"
       "i915"
+
+      # Since Linux 7.1 this driver also registers the ACPI Time and Alarm Device
+      # as an RTC. If it becomes rtc0, the kernel sets the system clock from it,
+      # and here that looks to be what resets the date to 2000-01-01.
+      "acpi_tad"
     ];
 
     kernelParams = [
